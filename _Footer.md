@@ -1,0 +1,1 @@
+PhantomWorlds by lokka30, creatorfromhell and contributors · BlockStorm's fork, licensed under the [GNU AGPL v3.0 or later](https://github.com/BlockStormHU/mc-phantomworlds-fork/blob/master/LICENSE.md) · [BlockStormHU/mc-phantomworlds-fork](https://github.com/BlockStormHU/mc-phantomworlds-fork)
