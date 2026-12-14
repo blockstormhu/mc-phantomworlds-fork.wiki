@@ -13,14 +13,20 @@ project started by lokka30 and maintained by creatorfromhell. BlockStorm uses it
 
 ## What this fork changes
 
-- **`master`**: no plugin code changes. It adds GitHub Actions builds for every commit, a release workflow, and
-  Dependabot, and it fixes dependency resolution so the project builds again (PlaceholderAPI moved to 2.11.7 from
-  its current repository, and a repository that no longer works was removed).
-- **Branch `fix/carbon-1.8`** ([PR #2](https://github.com/BlockStormHU/mc-phantomworlds-fork/pull/2)), **not in `master`
-  yet**: on 1.8 servers, creating a world (and loading managed worlds at startup) fails with a `NoSuchFieldError`
-  because `World.Environment.CUSTOM` does not exist there. The fix compares the environment by name instead.
+This fork modifies the original project. Both changes are on `master` (2026-11-19) and in every release since
+[`v2.2.0-bs.1`](https://github.com/BlockStormHU/mc-phantomworlds-fork/releases/tag/v2.2.0-bs.1):
 
-Apart from that, the plugin behaves like upstream version 2.2.0, and these pages describe that code.
+- **Plugin code**: on 1.8 servers, creating a world (and loading managed worlds at startup) failed with a
+  `NoSuchFieldError`, because `World.Environment.CUSTOM` does not exist there. The fork compares the environment by
+  name instead ([PR #2](https://github.com/BlockStormHU/mc-phantomworlds-fork/pull/2)).
+- **Build**: GitHub Actions builds for every commit, a release workflow, and Dependabot, plus a fix for dependency
+  resolution so the project builds again (PlaceholderAPI moved to 2.11.7 from its current repository, and a
+  repository that no longer works was removed) ([PR #1](https://github.com/BlockStormHU/mc-phantomworlds-fork/pull/1)).
+
+The full difference from upstream:
+[TheNewEconomy/PhantomWorlds `master` compared with this fork](https://github.com/TheNewEconomy/PhantomWorlds/compare/master...BlockStormHU:mc-phantomworlds-fork:master).
+
+Apart from the 1.8 fix, the plugin behaves like upstream version 2.2.0, and these pages describe that code.
 
 ## Pages
 

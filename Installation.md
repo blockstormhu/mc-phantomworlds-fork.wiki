@@ -10,10 +10,9 @@
 
 Known limits:
 
-- **1.8 servers:** with the code on `master` (and upstream 2.2.0), `/pw create` and the startup load of managed
-  worlds fail with `NoSuchFieldError ... World$Environment ... CUSTOM`. The fix is on branch `fix/carbon-1.8`
-  ([PR #2](https://github.com/BlockStormHU/mc-phantomworlds-fork/pull/2)) and is not in `master` yet. Build that branch if
-  you run 1.8.
+- **1.8 servers:** upstream 2.2.0 fails there on `/pw create` and on the startup load of managed worlds
+  (`NoSuchFieldError ... World$Environment ... CUSTOM`). This fork fixes it on `master` and in its releases
+  ([PR #2](https://github.com/BlockStormHU/mc-phantomworlds-fork/pull/2)), so use this fork's jar on 1.8.
 - **Folia:** `plugin.yml` marks the plugin as Folia-supported and it enables there, but creating or loading a world
   throws `UnsupportedOperationException`, because Folia does not support loading worlds at runtime. See upstream
   issue [#15](https://github.com/TheNewEconomy/PhantomWorlds/issues/15).
@@ -23,22 +22,20 @@ a level folder (`<level>/dimensions/<namespace>/<name>`), not only top-level wor
 
 ## Getting the jar
 
-This fork has **no GitHub releases yet**. Your options:
+Your options:
 
-1. **Build it from source** (below). This is the reliable way to get this fork's code.
-2. **CI build artifact.** Every push that changes code runs the
+1. **This fork's release.** [Releases](https://github.com/BlockStormHU/mc-phantomworlds-fork/releases) have the jar
+   (for example `PhantomWorlds-2.2.0-bs.1.jar`: the upstream version plus our build number) and a `SHA256SUMS` file
+   next to it. This is the one to use on 1.8 servers.
+2. **Build it from source** (below).
+3. **CI build artifact.** Every push that changes code runs the
    [Build workflow](https://github.com/BlockStormHU/mc-phantomworlds-fork/actions/workflows/build.yml), which uploads the jar
    as an artifact named `PhantomWorlds-<commit sha>`. Artifacts are kept for 14 days, and downloading them requires a
    GitHub login.
-3. **Upstream's jar.** The original project publishes builds on its
+4. **Upstream's jar.** The original project publishes builds on its
    [GitHub releases](https://github.com/TheNewEconomy/PhantomWorlds/releases) (2.2.0 has `PhantomWorlds-2.2.0.jar`)
-   and on [SpigotMC](https://www.spigotmc.org/resources/phantomworlds.84099/). These are upstream's builds, not
-   this fork's. Upstream's 2.2.0 tag is the same code as this fork's `master` minus the CI commit, so the plugin
-   is the same.
-
-When this fork starts publishing releases, they will appear under
-[Releases](https://github.com/BlockStormHU/mc-phantomworlds-fork/releases) with versions like `v2.2.0-bs.1` (the upstream
-version plus our build number) and a `SHA256SUMS` file next to the jar.
+   and on [SpigotMC](https://www.spigotmc.org/resources/phantomworlds.84099/). These are upstream's builds, without
+   this fork's 1.8 fix, so on 1.8 servers they cannot create or load worlds.
 
 ## Building from source
 
@@ -46,8 +43,7 @@ You need a JDK (the CI uses Temurin 21) and Maven, plus internet access for the 
 
 ```bash
 git clone https://github.com/BlockStormHU/mc-phantomworlds-fork.git
-cd PhantomWorlds
-# optional: git checkout fix/carbon-1.8   (for 1.8 servers, see above)
+cd mc-phantomworlds-fork
 mvn -B -ntp verify
 ```
 
