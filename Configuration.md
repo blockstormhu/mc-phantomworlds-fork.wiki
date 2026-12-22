@@ -89,15 +89,18 @@ worlds-to-load:
 |---|---|---|
 | `environment`, `generateStructures`, `generator`, `generatorSettings`, `hardcore`, `seed`, `worldType` | `create`, `import`, `copy` | Used when the world is loaded or regenerated |
 | `spawnMobs`, `spawnAnimals`, `keepSpawnInMemory`, `allowPvP`, `difficulty` | `create`, `import`, `copy` | Applied to the world each time PhantomWorlds loads it |
-| `gameMode` | `create` (`SURVIVAL` from `import`/`copy`), `set gamemode` | Game mode forced on players in the world |
+| `gameMode` | `create`, `copy` (`SURVIVAL` from `import`), `set gamemode` | Game mode forced on players in the world |
 | `spawn.x/y/z/yaw/pitch` | `setspawn` | The world's PhantomWorlds spawn |
 | `effects.<effect>.duration/amplifier` | `set effects` | Potion effects for players in the world |
 | `whitelist` | `set whitelist` | Only ops and holders of `phantomworlds.world.access.<world>` can teleport in |
 | `nether`, `end` | `set portal` | World that nether / end portals in this world lead to |
 | `nethertransfer`, `endtransfer` | `set transfer` | `host:port` that nether / end portals in this world transfer players to |
 | `backup` | `set backup` | `false` excludes the world from scheduled backups |
-| `skip-autoload` | hand edit | `true` stops PhantomWorlds from loading the world at startup and with `/pw load` |
+| `skip-autoload` | hand edit | `true` stops PhantomWorlds from loading the world at startup; `/pw load` still loads it |
 | `alias` | hand edit | Alternative names for the world in commands, see below |
+
+If `data.yml` has a mistake in it, PhantomWorlds loads no worlds from it at startup and never writes to it. The server log
+names the line; fix it and run `/pw reload`.
 
 To remove a world from PhantomWorlds without deleting it, stop the server and delete its entry from `data.yml`.
 

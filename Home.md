@@ -13,12 +13,16 @@ project started by lokka30 and maintained by creatorfromhell. BlockStorm uses it
 
 ## What this fork changes
 
-This fork modifies the original project. Both changes are on `master` (2026-11-19) and in every release since
-[`v2.2.0-bs.1`](https://github.com/BlockStormHU/mc-phantomworlds-fork/releases/tag/v2.2.0-bs.1):
+This fork modifies the original project (first on 2026-11-19, last on 2026-12-22). The changes are on `master` and in
+the [releases](https://github.com/BlockStormHU/mc-phantomworlds-fork/releases), and the
+[changelog](https://github.com/BlockStormHU/mc-phantomworlds-fork/blob/master/changelog.md) lists every one:
 
 - **Plugin code**: on 1.8 servers, creating a world (and loading managed worlds at startup) failed with a
   `NoSuchFieldError`, because `World.Environment.CUSTOM` does not exist there. The fork compares the environment by
   name instead ([PR #2](https://github.com/BlockStormHU/mc-phantomworlds-fork/pull/2)).
+- **Bug fixes since `v2.2.0-bs.2`**: deleting and copying worlds without losing data, world names that stay inside the
+  server folder, a broken `data.yml` that is never overwritten, the world whitelist at portals, and more.
+- **Tests**: unit tests, and a check of every Bukkit call against the 1.8.8 API.
 - **Build**: GitHub Actions builds for every commit, a release workflow, and Dependabot, plus a fix for dependency
   resolution so the project builds again (PlaceholderAPI moved to 2.11.7 from its current repository, and a
   repository that no longer works was removed) ([PR #1](https://github.com/BlockStormHU/mc-phantomworlds-fork/pull/1)).
@@ -26,7 +30,7 @@ This fork modifies the original project. Both changes are on `master` (2026-11-1
 The full difference from upstream:
 [TheNewEconomy/PhantomWorlds `master` compared with this fork](https://github.com/TheNewEconomy/PhantomWorlds/compare/master...BlockStormHU:mc-phantomworlds-fork:master).
 
-Apart from the 1.8 fix, the plugin behaves like upstream version 2.2.0, and these pages describe that code.
+These pages describe `v2.2.0-bs.2`. It is based on upstream version 2.2.0.
 
 ## Pages
 

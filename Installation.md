@@ -18,14 +18,15 @@ Known limits:
   issue [#15](https://github.com/TheNewEconomy/PhantomWorlds/issues/15).
 
 World folders: on servers whose version is 26.1 or newer, PhantomWorlds also finds worlds stored as dimensions inside
-a level folder (`<level>/dimensions/<namespace>/<name>`), not only top-level world folders.
+a level folder (`<level>/dimensions/<namespace>/<name>`), not only top-level world folders. New worlds and copies are
+stored there too, with a lower-case folder name.
 
 ## Getting the jar
 
 Your options:
 
 1. **This fork's release.** [Releases](https://github.com/BlockStormHU/mc-phantomworlds-fork/releases) have the jar
-   (for example `PhantomWorlds-2.2.0-bs.1.jar`: the upstream version plus our build number) and a `SHA256SUMS` file
+   (for example `PhantomWorlds-2.2.0-bs.2.jar`: the upstream version plus our build number) and a `SHA256SUMS` file
    next to it. This is the one to use on 1.8 servers.
 2. **Build it from source** (below).
 3. **CI build artifact.** Every push that changes code runs the
@@ -35,7 +36,7 @@ Your options:
 4. **Upstream's jar.** The original project publishes builds on its
    [GitHub releases](https://github.com/TheNewEconomy/PhantomWorlds/releases) (2.2.0 has `PhantomWorlds-2.2.0.jar`)
    and on [SpigotMC](https://www.spigotmc.org/resources/phantomworlds.84099/). These are upstream's builds, without
-   this fork's 1.8 fix, so on 1.8 servers they cannot create or load worlds.
+   this fork's fixes, so on 1.8 servers they cannot create or load worlds.
 
 ## Building from source
 
@@ -71,6 +72,6 @@ If your `server.properties` is not in the server's root folder, start the server
 - **bStats:** the plugin always starts [bStats](https://bstats.org) metrics (plugin id 8916). It follows the global
   bStats setting in `plugins/bStats/config.yml`.
 - **Update check:** with `run-update-checker: true` (the default) it makes one request to SpigotMC's version API on
-  startup. In this code the request uses resource id 84017, which is MicroLib rather than PhantomWorlds, and the
-  shipped `messages.yml` has no `update-checker` text, so in practice nothing is reported. Set it to `false` to skip
-  the request.
+  startup, and gives up after 5 seconds. The request uses resource id 84017, which is MicroLib rather than
+  PhantomWorlds, and the shipped `messages.yml` has no `update-checker` text, so in practice nothing is reported. Set it
+  to `false` to skip the request.

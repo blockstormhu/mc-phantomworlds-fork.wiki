@@ -12,43 +12,53 @@ PhantomWorlds. See [Configuration](Configuration#per-world-settings-datayml).
 
 | Command | Aliases | Permission | What it does |
 |---|---|---|---|
-| `/pw create <name> <environment> <options...>` | `+`, `new` | `...create` | Creates a new world and makes it managed. See [Creating worlds](#creating-worlds). |
-| `/pw copy <new name> <source world>` | | `...copy` | Saves a **loaded** world and copies its folder (without `uid.dat` and `session.lock`) to a new world, then makes the copy managed and loads it. The copy gets the source's current world properties and game mode `SURVIVAL`; PhantomWorlds settings such as spawn, effects or whitelist are not copied. Tab completion also lists unloaded folders, but those can't be copied. |
+| `/pw create <name> <environment> <options...>` | `+`, `new` | `...create` | Creates a new world and makes it managed. See [Creating worlds](#creating-worlds) and [World names](#world-names). |
+| `/pw copy <new name> <source world>` | | `...copy` | Saves a **loaded** world and copies its folder (without `uid.dat` and `session.lock`) to a new world, then makes the copy managed and loads it. The copy gets the source's current world properties, game mode, generator and generator settings; its spawn, effects, whitelist and portals are not copied. If anything cannot be copied, the copy is removed again. Tab completion also lists unloaded folders, but those can't be copied. |
 | `/pw import <world>` | `im` | `...import` | Adds an already loaded world to `data.yml`, so it becomes managed. |
 | `/pw load <world folder>` | | `...load` | Loads a world folder that is not loaded yet. Tab completion lists the world folders it finds. |
 | `/pw unload <world>` | `u` | `...unload` | Kicks every player in that world, then unloads and saves it. You can't unload the world you are in. A managed world is loaded again on the next start. |
-| `/pw delete <world>` | `-`, `remove`, `del` | `...delete` | Archives the world as a zip (when `delete-archive` is on), unloads it and deletes its folder. You can't delete the world you are in. |
+| `/pw delete <world>` | `-`, `remove`, `del` | `...delete` | Saves and unloads the world, archives it as a zip (when `delete-archive` is on), then deletes its folder and its entry in `data.yml`. If the archive fails, the world is loaded again and kept. You can't delete the world you are in. |
 | `/pw backup <world>` | `archive`, `bu` | `...backup` | Zips the world folder to `plugins/PhantomWorlds/backups/<world>/<world>-<timestamp>.zip`. |
 | `/pw list` | `l` | `...list` | Lists loaded worlds, world folders that are not loaded, and worlds that only exist as backups. |
 | `/pw reload` | `r` | `...reload` | Reloads all configuration files and runs the managed world loading again. |
 
 Notes:
 
-- `delete`: Bukkit refuses to unload a world that still has players in it, so move everyone out first. The world
-  stays in `data.yml`; at the next start it is removed from there because its folder is gone, unless
-  `regenerate-missing-worlds` is on, in which case a new world is generated under the same name.
-- `load`: a world whose `data.yml` entry has `skip-autoload: true` is not loaded by `/pw load` either.
+- `delete`: Bukkit refuses to unload a world that still has players in it, so move everyone out first. A world is not
+  deleted either when another world is inside its folder, when its folder is a symbolic link, or when `data.yml` cannot
+  be saved; the server log says which. Links inside the world are removed, what they point to stays.
+- `load`: also loads a world whose `data.yml` entry has `skip-autoload: true`.
+- `copy` on older servers (every 1.8, for example): these save in the background and don't tell plugins when they are done (Carbon 1.8
+  needs up to half a minute), so the newest blocks may be missing from the copy. The command says so. To be sure, run
+  `/save-all` and wait a minute before you copy.
+
+### World names
+
+- A name may contain subfolders (`maps/castle`) and dots (`my.world`), but not `..`, `:` or empty parts.
+- Its folder must not exist yet, and must not be inside the folder of another world.
+- A part after a dot can't be the name of a setting: `lobby.spawn` would overwrite the spawn of `lobby`.
 
 ## Teleporting and spawns
 
 | Command | Aliases | Permission | What it does |
 |---|---|---|---|
 | `/pw teleport <world> [player]` | `tp` | `...teleport` | Teleports you, or another player, to a world. |
-| `/pw spawn <world> [player]` | | `...spawn` | Same as `teleport`, see below. |
+| `/pw spawn [world] [player]` | | `...spawn` | Teleports you, or another player, to the spawn of a world, or of the current one. |
 | `/pw setspawn [x] [y] [z] [world] [yaw] [pitch]` | `ss` | `...setspawn` | Sets a world's spawn. Missing values come from your current position. |
 
-- Both `teleport` and `spawn` send the player to their last position in that world if the plugin remembers one
-  (positions are kept in memory since the last restart), otherwise to the world's spawn point.
-- Sending **another** player needs `phantomworlds.command.phantomworlds.teleport.other`. Without it, the player
-  argument is ignored and you are teleported yourself. The console can always target players.
+- `teleport` sends the player to their last position in that world if the plugin remembers one (positions are kept in
+  memory until the world is unloaded or the server restarts), otherwise to the world's spawn point. `spawn` always uses
+  the spawn point.
+- Sending **another** player needs `phantomworlds.command.phantomworlds.teleport.other`. Without it, the
+  command is refused. The console can always target players.
 - `setspawn` on a managed world stores the spawn in `data.yml`, with yaw and pitch. On other worlds it sets the
-  world's own spawn point. In practice it has to be run by a player in game.
+  world's own spawn point. The console has to give the coordinates and the world.
 - World arguments also accept the aliases defined in `data.yml` (see [Configuration](Configuration#aliases)).
 
 ## Per-world settings
 
-These write to the world's entry in `data.yml`. Except for `set effects`, they **only store something for managed
-worlds**; on other worlds they still print a success message but nothing is saved, so `/pw import` the world first.
+These write to the world's entry in `data.yml`. They only work on managed worlds; for other worlds the command says so,
+and you can `/pw import` the world first.
 
 | Command | Aliases | Permission | What it does |
 |---|---|---|---|
@@ -63,9 +73,9 @@ worlds**; on other worlds they still print a success message but nothing is save
   `spawning.default-world` world are applied (or of the player's current world if that world doesn't exist). Players
   with `phantomworlds.world.bypass.gamemode` / `phantomworlds.world.bypass.effects` are skipped.
 - **Every managed world has a game mode stored**: `create` stores the `gamemode:` option (default `SURVIVAL`), and
-  `import`, `copy` and auto-import store `SURVIVAL`. So players without the bypass permission are put into that
+  `import` and auto-import store `SURVIVAL`, and `copy` keeps the source's. So players without the bypass permission are put into that
   game mode whenever they enter a managed world.
-- `set whitelist` is checked when a player teleports into the world.
+- `set whitelist` is checked when a player teleports into the world or goes there through a portal.
 - `set transfer` uses the server transfer feature added in Minecraft 1.20.5. On older servers the player gets an
   error message instead. The target server must accept transfers.
 
@@ -74,7 +84,7 @@ worlds**; on other worlds they still print a success message but nothing is save
 Each effect is written as `effect,duration,amplifier`, for example `/pw set effects spawn minecraft:speed,-1,0`.
 Tab completion lists the effect names your server accepts.
 
-- `duration` is in ticks; it defaults to `-1`.
+- `duration` is in ticks; it defaults to `-1`, which means endless.
 - `amplifier` defaults to `1`, which is level II (`0` is level I).
 - The command adds or overwrites the listed effects. To remove an effect, delete it from the world's `effects`
   section in `data.yml` and run `/pw reload`.
@@ -151,10 +161,10 @@ Example:
 | `...spawn` | op | yes | `/pw spawn` |
 | `...teleport` | **everyone** | yes | `/pw teleport` (yourself) |
 | `...unload` | op | yes | `/pw unload` |
-| `...teleport.other` | op | no | Use `teleport` and `spawn` on other players |
-| `...copy` | not declared | no | `/pw copy` |
-| `...delete` | not declared | no | `/pw delete` |
-| `...set.transfer` | not declared | no | `/pw set transfer` |
+| `...teleport.other` | op | yes | Use `teleport` and `spawn` on other players |
+| `...copy` | op | yes | `/pw copy` |
+| `...delete` | op | yes | `/pw delete` |
+| `...set.transfer` | op | yes | `/pw set transfer` |
 | `phantomworlds.world.access.<world>` | not declared | no | Teleport into `<world>` when its whitelist is on |
 | `phantomworlds.world.bypass.gamemode` | op | no | Not forced into a world's game mode |
 | `phantomworlds.world.bypass.effects` | op | no | Not given a world's potion effects |
@@ -165,7 +175,4 @@ Things to watch:
 - **`/pw teleport` is open to every player by default**, so anyone can teleport to any loaded world. Negate
   `phantomworlds.command.phantomworlds.teleport` in your permission plugin, or use world whitelists, if you don't
   want that.
-- `copy`, `delete` and `set.transfer` are checked by the commands but are not declared in `plugin.yml`. Bukkit
-  gives undeclared permissions to operators only, and they are **not** included in the `*` nodes, so grant them
-  explicitly to non-op staff.
-- `teleport.other` and the `bypass` nodes are not children of the `*` nodes either. Operators have them by default.
+- The `bypass` nodes are not children of the `*` nodes. Operators have them by default.
