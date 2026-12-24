@@ -13,7 +13,7 @@ project started by lokka30 and maintained by creatorfromhell. BlockStorm uses it
 
 ## What this fork changes
 
-This fork modifies the original project (first on 2026-11-19, last on 2026-12-22). The changes are on `master` and in
+This fork modifies the original project (first on 2026-11-19, last on 2026-12-23). The changes are on `master` and in
 the [releases](https://github.com/BlockStormHU/mc-phantomworlds-fork/releases), and the
 [changelog](https://github.com/BlockStormHU/mc-phantomworlds-fork/blob/master/changelog.md) lists every one:
 
